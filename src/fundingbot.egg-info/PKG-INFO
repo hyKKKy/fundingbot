@@ -1,0 +1,86 @@
+Metadata-Version: 2.4
+Name: fundingbot
+Version: 0.1.0
+Summary: Telegram bot that shows token price and funding rate from multiple exchanges.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: aiogram<4.0,>=3.13
+Requires-Dist: aiohttp<4.0,>=3.10
+Requires-Dist: python-dotenv<2.0,>=1.0
+
+# Funding Bot
+
+Simple Telegram bot built with `aiogram` that shows a table with:
+
+- ticker
+- price
+- funding rate
+
+The first version is wired for `BTC` on:
+
+- MEXC
+- Ourbit
+
+## Architecture
+
+```text
+src/fundingbot/
+  bot/            Telegram handlers and keyboard
+  exchanges/      One adapter per exchange
+  services/       Orchestration across exchanges
+  catalog.py      Token-to-exchange symbol mapping
+  formatters.py   Table formatting for Telegram
+  config.py       Environment config
+  main.py         App entrypoint
+```
+
+This makes it easy to scale:
+
+- add a new exchange by creating another adapter in `exchanges/`
+- add a new token by updating `catalog.py`
+- keep Telegram code separate from market-data code
+
+## Setup
+
+1. Create and activate a virtual environment.
+2. Install dependencies:
+
+```bash
+pip install -e .
+```
+
+3. Create `.env` from `.env.example` and set `BOT_TOKEN`.
+4. Start the bot:
+
+```bash
+python -m fundingbot
+```
+
+## Current Output
+
+Press the bot button and it replies with a monospaced table like:
+
+```text
+EXCHANGE  TICKER    PRICE       FUNDING RATE
+MEXC      BTC_USDT  69476.90    0.0030%
+OURBIT    BTC_USDT  69355.80    0.0030%
+```
+
+## How To Add More Tokens Later
+
+Update [`src/fundingbot/catalog.py`](src/fundingbot/catalog.py) with the symbol used by each exchange, for example:
+
+```python
+"ETH": {
+    "mexc": "ETH_USDT",
+    "ourbit": "ETH_USDT",
+}
+```
+
+Then add another button or switch to a dynamic menu when you are ready.
+
+## Notes
+
+- The bot currently uses each exchange's public futures ticker endpoint.
+- Price is taken from `lastPrice`.
+- Funding rate is shown as a percentage.
