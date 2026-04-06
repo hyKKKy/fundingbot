@@ -283,7 +283,3 @@ The project already splits long responses into multiple messages. If this happen
 ### The button should not be clickable during loading
 
 This is already handled by removing the reply keyboard while the request is running and restoring it afterward.
-
-## License / Ownership
-
-This repository currently does not define a license file. Add one if you plan to distribute the project publicly.
